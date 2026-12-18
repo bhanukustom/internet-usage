@@ -1,0 +1,4 @@
+fastapi
+polars
+duckdb
+typer

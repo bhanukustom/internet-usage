@@ -1,0 +1,402 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Internet Usage Monitoring Service",
+    "description": "Internet usage analytics per user.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/top-users": {
+      "get": {
+        "summary": "Top Users",
+        "description": "Users ranked by total usage over the last 30 days, with 1/7/30-day usage.",
+        "operationId": "top_users_top_users_get",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 10,
+              "title": "Size"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "End of the 30-day window. Defaults to the latest session in the data.",
+              "title": "As Of"
+            },
+            "description": "End of the 30-day window. Defaults to the latest session in the data."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopUsersPage"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/{username}": {
+      "get": {
+        "summary": "User Details",
+        "description": "Usage of the user with exactly this name in the 1, 7 and 30 days up to `timestamp`.",
+        "operationId": "user_details_users__username__get",
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Username"
+            }
+          },
+          {
+            "name": "timestamp",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Usage is reported for windows ending at this time.",
+              "title": "Timestamp"
+            },
+            "description": "Usage is reported for windows ending at this time."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "properties": {
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "Error"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "TopUser": {
+        "properties": {
+          "username": {
+            "type": "string",
+            "title": "Username"
+          },
+          "usage_1d_kb": {
+            "type": "number",
+            "title": "Usage 1D Kb"
+          },
+          "usage_7d_kb": {
+            "type": "number",
+            "title": "Usage 7D Kb"
+          },
+          "usage_30d_kb": {
+            "type": "number",
+            "title": "Usage 30D Kb"
+          },
+          "usage_1d": {
+            "type": "string",
+            "title": "Usage 1D",
+            "readOnly": true
+          },
+          "usage_7d": {
+            "type": "string",
+            "title": "Usage 7D",
+            "readOnly": true
+          },
+          "usage_30d": {
+            "type": "string",
+            "title": "Usage 30D",
+            "readOnly": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "username",
+          "usage_1d_kb",
+          "usage_7d_kb",
+          "usage_30d_kb",
+          "usage_1d",
+          "usage_7d",
+          "usage_30d"
+        ],
+        "title": "TopUser"
+      },
+      "TopUsersPage": {
+        "properties": {
+          "as_of": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "size": {
+            "type": "integer",
+            "title": "Size"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TopUser"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "as_of",
+          "page",
+          "size",
+          "total",
+          "items"
+        ],
+        "title": "TopUsersPage"
+      },
+      "UserDetails": {
+        "properties": {
+          "username": {
+            "type": "string",
+            "title": "Username"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Timestamp"
+          },
+          "last_1d": {
+            "$ref": "#/components/schemas/WindowUsage"
+          },
+          "last_7d": {
+            "$ref": "#/components/schemas/WindowUsage"
+          },
+          "last_30d": {
+            "$ref": "#/components/schemas/WindowUsage"
+          }
+        },
+        "type": "object",
+        "required": [
+          "username",
+          "timestamp",
+          "last_1d",
+          "last_7d",
+          "last_30d"
+        ],
+        "title": "UserDetails"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "WindowUsage": {
+        "properties": {
+          "sessions": {
+            "type": "integer",
+            "title": "Sessions"
+          },
+          "upload_kb": {
+            "type": "number",
+            "title": "Upload Kb"
+          },
+          "download_kb": {
+            "type": "number",
+            "title": "Download Kb"
+          },
+          "total_kb": {
+            "type": "number",
+            "title": "Total Kb"
+          },
+          "upload": {
+            "type": "string",
+            "title": "Upload",
+            "readOnly": true
+          },
+          "download": {
+            "type": "string",
+            "title": "Download",
+            "readOnly": true
+          },
+          "total": {
+            "type": "string",
+            "title": "Total",
+            "readOnly": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "sessions",
+          "upload_kb",
+          "download_kb",
+          "total_kb",
+          "upload",
+          "download",
+          "total"
+        ],
+        "title": "WindowUsage"
+      }
+    }
+  }
+}
